@@ -1,0 +1,42 @@
+name: Update community plugin index
+
+on:
+  schedule:
+    # Weekly: Friday 20:30 UTC (Saturday 04:30 Beijing time)
+    - cron: '30 20 * * 5'
+  workflow_dispatch: {}
+  push:
+    branches: [main]
+    paths:
+      - 'tools/build-index.mjs'
+
+permissions:
+  contents: write
+
+jobs:
+  update-index:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Build the community index
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: node tools/build-index.mjs --max-repos 1000 --npm-max 250
+
+      - name: Commit and push when changed
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add docs/community-index.json
+          if git diff --cached --quiet; then
+            echo "index unchanged"
+          else
+            git commit -m "chore(index): scheduled rebuild $(date -u +%F)"
+            git push
+          fi

@@ -57,6 +57,25 @@ Install from Git for now: ask your DSH agent to install `git+https://github.com/
 
 - [dsh-plugin-radar](https://www.npmjs.com/package/dsh-plugin-radar)（npm，第三方 / third-party）：浮动胶囊式的 GitHub `topic:dsh-plugin` 扫描器与一键安装器，面向较早版本的 DSH。与本项目互补：它偏"扫描 + 安装"，本项目偏"跨会话台账 + 锻造工作流 + 可订阅的公开索引"。/ A floating-capsule GitHub scanner and one-click installer built for earlier DSH versions. Complementary: it focuses on scanning and installing; this project focuses on a cross-session ledger, the forge workflow, and a subscribable public index.
 
+## 社区索引 / Community index
+
+`tools/build-index.mjs` 扫描 GitHub（`topic:dsh-plugin`）与 npm（`keywords:dsh-plugin`），对插件清单做结构校验（`dsh.bundle`/`dsh.client` 声明 + 合法包名 + SemVer 版本），生成格式 1 的 `docs/community-index.json`——雷达市场页与 DSH Discover 页都可以订阅。GitHub Actions 工作流每周自动重建。
+
+`tools/build-index.mjs` scans GitHub (`topic:dsh-plugin`) and npm (`keywords:dsh-plugin`), structurally verifies plugin manifests, and writes the format-1 index `docs/community-index.json`, subscribable by both the radar Market view and the DSH Discover tab. A GitHub Actions workflow rebuilds it weekly.
+
+订阅地址 / Subscription URLs:
+
+- jsDelivr（大陆推荐 / recommended in mainland China）: `https://cdn.jsdelivr.net/gh/b2fhraymond-cdut/dsh-radar-forge@main/docs/community-index.json`
+- GitHub raw: `https://raw.githubusercontent.com/b2fhraymond-cdut/dsh-radar-forge/main/docs/community-index.json`
+
+手动构建 / Manual build（Node ≥ 18；代理环境需同时设置 `NODE_USE_ENV_PROXY=1` 与 `HTTPS_PROXY`）:
+
+```sh
+GITHUB_TOKEN=... node tools/build-index.mjs --max-repos 500
+```
+
+收录仅为结构校验，**不是安全审计**；安装前请自行甄别。/ Inclusion is structural verification only, **not** a security audit; review a plugin before installing.
+
 ## 版本 / Changelog
 
 - **1.2.0**：市场视图（订阅格式 1 插件索引、浏览/搜索、复制安装规格、一键记入台账）；宿主端新增索引源管理与 track 写入；`plugin_radar` 新增 `addSource`/`removeSource` 动作。/ Market view with format-1 index subscriptions, install-spec copying, and track-into-ledger; host-side source management; tool `addSource`/`removeSource` actions.
