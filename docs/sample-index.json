@@ -1,66 +1,78 @@
 {
-  "format": 1,
-  "title": {
-    "en": "Radar Forge sample index",
-    "zh": "雷达锻造样例索引"
-  },
-  "description": {
-    "en": "A minimal format-1 index maintained beside the dsh-radar-forge source; subscribable by both the radar Market view and the DSH Discover tab.",
-    "zh": "随 dsh-radar-forge 源码维护的最小格式 1 索引，雷达市场视图与 DSH Discover 页均可订阅。"
-  },
-  "plugins": [
-    {
-      "name": "dsh-radar-forge",
-      "title": {
-        "en": "Plugin radar & forge ledger",
-        "zh": "插件雷达与锻造台账"
-      },
-      "description": {
-        "en": "Cross-session radar page recording DSH plugins and convertible candidates, with search, filters, sorting, on-page lifecycle management, and a market view for format-1 indexes.",
-        "zh": "跨会话雷达页，记录 DSH 插件与可转化候选，支持搜索、筛选、排序、页面内生命周期管理与格式 1 索引的市场视图。"
-      },
-      "icon": "https://cdn.jsdelivr.net/gh/b2fhraymond-cdut/dsh-radar-forge@main/icon.svg",
-      "author": "b2fhraymond-cdut",
-      "homepage": "https://github.com/b2fhraymond-cdut/dsh-radar-forge#readme",
-      "repository": {
-        "url": "https://github.com/b2fhraymond-cdut/dsh-radar-forge"
-      },
-      "versions": [
-        {
-          "version": "1.1.0",
-          "publishTimestamp": 1797238663,
-          "source": {
-            "type": "git",
-            "url": "https://github.com/b2fhraymond-cdut/dsh-radar-forge",
-            "commit": "f2aee71cb17694e448471a688814f22e708fd490"
-          },
-          "engines": {
-            "dsh": "^0.3.0-rc.1"
-          }
-        }
-      ]
-    },
-    {
-      "name": "dsh-plugin-radar",
-      "title": {
-        "en": "DSH plugin radar (third-party scanner)",
-        "zh": "DSH 插件雷达（第三方扫描器）"
-      },
-      "description": {
-        "en": "Floating-capsule GitHub topic:dsh-plugin scanner with a card feed, README search, and one-click install; built for earlier DSH versions.",
-        "zh": "浮动胶囊式 GitHub topic:dsh-plugin 扫描器，卡片流、README 搜索与一键安装；面向较早版本 DSH。"
-      },
-      "author": "weihea8",
-      "homepage": "https://www.npmjs.com/package/dsh-plugin-radar",
-      "versions": [
-        {
-          "version": "0.4.12",
-          "publishTimestamp": 1787280618,
-          "source": {
-            "type": "npm"
-          }
-        }
-      ]
-    }
-  ]
+    "format":  1,
+    "title":  {
+                  "en":  "Radar Forge sample index",
+                  "zh":  "雷达锻造样例索引"
+              },
+    "description":  {
+                        "en":  "A minimal format-1 index maintained beside the dsh-radar-forge source; subscribable by both the radar Market view and the DSH Discover tab.",
+                        "zh":  "随 dsh-radar-forge 源码维护的最小格式 1 索引，雷达市场视图与 DSH Discover 页均可订阅。"
+                    },
+    "plugins":  [
+                    {
+                        "name":  "dsh-radar-forge",
+                        "title":  {
+                                      "en":  "Plugin radar \u0026 forge ledger",
+                                      "zh":  "插件雷达与锻造台账"
+                                  },
+                        "description":  {
+                                            "en":  "Cross-session radar page recording DSH plugins and convertible candidates, with search, filters, sorting, on-page lifecycle management, and a market view for format-1 indexes.",
+                                            "zh":  "跨会话雷达页，记录 DSH 插件与可转化候选，支持搜索、筛选、排序、页面内生命周期管理与格式 1 索引的市场视图。"
+                                        },
+                        "icon":  "https://cdn.jsdelivr.net/gh/b2fhraymond-cdut/dsh-radar-forge@main/icon.svg",
+                        "author":  "b2fhraymond-cdut",
+                        "homepage":  "https://github.com/b2fhraymond-cdut/dsh-radar-forge#readme",
+                        "repository":  {
+                                           "url":  "https://github.com/b2fhraymond-cdut/dsh-radar-forge"
+                                       },
+                        "versions":  [
+                                         {
+                                             "version":  "1.2.0",
+                                             "publishTimestamp":  1797271414,
+                                             "source":  {
+                                                            "type":  "git",
+                                                            "url":  "https://github.com/b2fhraymond-cdut/dsh-radar-forge",
+                                                            "commit":  "d93f44063c7b77913e14ef8792189c8ae0afe1d0"
+                                                        },
+                                             "engines":  {
+                                                             "dsh":  "^0.3.0-rc.1"
+                                                         }
+                                         },
+                                         {
+                                             "version":  "1.1.0",
+                                             "publishTimestamp":  1797238663,
+                                             "source":  {
+                                                            "type":  "git",
+                                                            "url":  "https://github.com/b2fhraymond-cdut/dsh-radar-forge",
+                                                            "commit":  "f2aee71cb17694e448471a688814f22e708fd490"
+                                                        },
+                                             "engines":  {
+                                                             "dsh":  "^0.3.0-rc.1"
+                                                         }
+                                         }
+                                     ]
+                    },
+                    {
+                        "name":  "dsh-plugin-radar",
+                        "title":  {
+                                      "en":  "DSH plugin radar (third-party scanner)",
+                                      "zh":  "DSH 插件雷达（第三方扫描器）"
+                                  },
+                        "description":  {
+                                            "en":  "Floating-capsule GitHub topic:dsh-plugin scanner with a card feed, README search, and one-click install; built for earlier DSH versions.",
+                                            "zh":  "浮动胶囊式 GitHub topic:dsh-plugin 扫描器，卡片流、README 搜索与一键安装；面向较早版本 DSH。"
+                                        },
+                        "author":  "weihea8",
+                        "homepage":  "https://www.npmjs.com/package/dsh-plugin-radar",
+                        "versions":  [
+                                         {
+                                             "version":  "0.4.12",
+                                             "publishTimestamp":  1787280618,
+                                             "source":  {
+                                                            "type":  "npm"
+                                                        }
+                                         }
+                                     ]
+                    }
+                ]
 }
