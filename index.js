@@ -5,7 +5,8 @@
  * category (`<$DSH_HOME|~/.dsh>/data/dsh-radar-forge/radar.json`).
  * Exposes the store to agents through the `plugin_radar` tool and serves this
  * package's browser half through one exact web route: GET lists entries, POST
- * applies the page's status changes and record removals.
+ * applies the page's status changes, record removals, market-source edits,
+ * and track-from-market writes.
  * Unloading removes the tool and the route and keeps the stored data file.
  */
 import { promises as fsp } from 'node:fs'
@@ -39,6 +40,11 @@ const dataFile = resolveDataFile()
 /** In-memory mirror of the store; every mutation goes through saveStore(). */
 let entries = []
 let saveChain = Promise.resolve()
+
+/** Market index sources; persisted beside the store and served to the page. */
+const sourcesFile = path.join(path.dirname(dataFile), 'sources.json')
+let sources = []
+let sourcesChain = Promise.resolve()
 
 function newId() {
   return 'r-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 8)
@@ -228,17 +234,134 @@ function jsonResponse(payload, status) {
   })
 }
 
+/** Load the market sources; never throws. A corrupt file is set aside. */
+async function loadSources() {
+  let text
+  try {
+    text = await fsp.readFile(sourcesFile, 'utf8')
+  } catch (err) {
+    if (!err || err.code !== 'ENOENT') {
+      console.error('[plugin-radar] cannot read the sources file:', err && err.message)
+    }
+    return
+  }
+  try {
+    const parsed = JSON.parse(text)
+    const list = isRecord(parsed) && Array.isArray(parsed.sources) ? parsed.sources : Array.isArray(parsed) ? parsed : []
+    const loaded = []
+    const seen = new Set()
+    for (const raw of list) {
+      const source = normalizeSource(raw)
+      if (source === undefined || seen.has(source.url)) continue
+      seen.add(source.url)
+      loaded.push(source)
+    }
+    sources = loaded
+  } catch (err) {
+    console.error('[plugin-radar] sources file is corrupt, setting it aside:', err && err.message)
+    try {
+      await fsp.rename(sourcesFile, sourcesFile + '.corrupt-' + Date.now())
+    } catch {
+      // Best effort: keep the in-memory list empty when the bad file cannot be moved.
+    }
+  }
+}
+
+/** Normalize one source record; undefined for an unusable URL. */
+function normalizeSource(raw) {
+  if (!isRecord(raw) || typeof raw.url !== 'string') return undefined
+  let url
+  try {
+    url = new URL(raw.url.trim())
+  } catch {
+    return undefined
+  }
+  if (url.protocol !== 'https:' && url.protocol !== 'http:') return undefined
+  return {
+    url: url.href,
+    addedAt: typeof raw.addedAt === 'string' && raw.addedAt !== '' ? raw.addedAt : new Date().toISOString(),
+  }
+}
+
+/** Serialize one sources snapshot write (temp file + rename). */
+function saveSources() {
+  const snapshot = JSON.stringify({ version: 1, sources }, null, 2)
+  const run = sourcesChain.catch(() => undefined).then(async () => {
+    await fsp.mkdir(path.dirname(sourcesFile), { recursive: true })
+    const tmp = sourcesFile + '.tmp'
+    await fsp.writeFile(tmp, snapshot, 'utf8')
+    await fsp.rename(tmp, sourcesFile)
+  })
+  sourcesChain = run.catch(() => undefined)
+  return run
+}
+
+function listSources() {
+  return sources.map(source => ({ ...source }))
+}
+
+/** Add one market index source by URL; refuses duplicates and non-http(s). */
+async function addSourceByUrl(rawUrl) {
+  const source = normalizeSource({ url: rawUrl })
+  if (source === undefined) {
+    throw new Error('plugin_radar: sourceUrl must be an absolute http(s) URL.')
+  }
+  if (sources.some(existing => existing.url === source.url)) {
+    throw new Error('plugin_radar: source already configured: ' + source.url)
+  }
+  sources.push(source)
+  await saveSources()
+  return { added: true, sources: listSources() }
+}
+
+/** Remove one configured market index source by URL. */
+async function removeSourceByUrl(rawUrl) {
+  const url = typeof rawUrl === 'string' ? rawUrl.trim() : ''
+  let index = sources.findIndex(source => source.url === url)
+  if (index === -1) {
+    let href
+    try {
+      href = new URL(url).href
+    } catch {
+      href = undefined
+    }
+    if (href !== undefined) index = sources.findIndex(source => source.url === href)
+  }
+  if (index === -1) {
+    throw new Error('plugin_radar: no configured source "' + url + '".')
+  }
+  sources.splice(index, 1)
+  await saveSources()
+  return { removed: true, sources: listSources() }
+}
+
+/** Create or update a radar entry from a market item; reuses upsert semantics. */
+async function trackMarketEntry(args) {
+  const item = isRecord(args.entry) ? args.entry : args
+  if (typeof item.name !== 'string' || item.name.trim() === '') {
+    throw new Error('plugin_radar: track needs a plugin name.')
+  }
+  return upsertEntry({
+    name: item.name,
+    sourceUrl: typeof item.sourceUrl === 'string' ? item.sourceUrl : '',
+    type: TYPES.includes(item.type) ? item.type : 'other',
+    need: typeof item.need === 'string' ? item.need : '',
+    versionNotes: typeof item.versionNotes === 'string' ? item.versionNotes : '',
+    status: STATUSES.includes(item.status) ? item.status : 'candidate',
+  })
+}
+
 function createTool() {
   return {
     name: 'plugin_radar',
     description:
-      'Record and query the cross-session plugin radar: DSH plugins and convertible candidates such as MCP servers, Claude Code/Codex extensions, and general npm tools. Call it after searching for plugin candidates, or after installing or forging one, so the radar page in the left sidebar keeps each entry\u2019s name, source link, type, matched need, version comparison notes, and lifecycle status up to date. "list" returns saved entries with optional keyword and status filtering; "upsert" creates an entry or updates the entry matched by id, else by name; "remove" permanently deletes one entry by id.',
+      'Record and query the cross-session plugin radar: DSH plugins and convertible candidates such as MCP servers, Claude Code/Codex extensions, and general npm tools. Call it after searching for plugin candidates, or after installing or forging one, so the radar page in the left sidebar keeps each entry\u2019s name, source link, type, matched need, version comparison notes, and lifecycle status up to date. "list" returns saved entries with optional keyword and status filtering; "upsert" creates an entry or updates the entry matched by id, else by name; "remove" permanently deletes one entry by id; "addSource" and "removeSource" manage the market index sources the radar page reads.',
     parameters: {
       type: 'object',
       properties: {
         action: {
           type: 'string',
-          enum: ['list', 'upsert', 'remove'],
+          enum: ['list', 'upsert', 'remove', 'addSource', 'removeSource'],
           description: 'The operation to perform.',
         },
         query: {
@@ -249,6 +372,10 @@ function createTool() {
         id: {
           type: 'string',
           description: 'Entry id from a previous result. For "upsert" it selects the entry to update (omit to match by name or create); for "remove" it is required.',
+        },
+        sourceUrl: {
+          type: 'string',
+          description: 'For "addSource" and "removeSource": the absolute http(s) URL of a format-1 plugin market index.',
         },
         name: {
           type: 'string',
@@ -297,7 +424,9 @@ function createTool() {
       if (safe.action === 'list') return listEntries(safe)
       if (safe.action === 'upsert') return upsertEntry(safe)
       if (safe.action === 'remove') return removeEntryById(safe)
-      throw new Error('plugin_radar: unknown action ' + JSON.stringify(safe.action) + '; expected "list", "upsert", or "remove".')
+      if (safe.action === 'addSource') return addSourceByUrl(safe.sourceUrl)
+      if (safe.action === 'removeSource') return removeSourceByUrl(safe.sourceUrl)
+      throw new Error('plugin_radar: unknown action ' + JSON.stringify(safe.action) + '; expected "list", "upsert", "remove", "addSource", or "removeSource".')
     },
   }
 }
@@ -311,6 +440,7 @@ export const inject = ['tools']
  */
 export async function apply(ctx) {
   await loadStore()
+  await loadSources()
   ctx.effect(() => {
     const disposeTool = ctx.tools.register(createTool())
     const webServer = ctx.get('webServer')
@@ -322,7 +452,7 @@ export async function apply(ctx) {
           auth: 'required',
           resource: async (request) => {
             if (request.method === 'GET' || request.method === 'HEAD') {
-              return jsonResponse({ version: 1, entries: sortedEntries() }, 200)
+              return jsonResponse({ version: 1, entries: sortedEntries(), sources: listSources() }, 200)
             }
             if (request.method === 'POST') {
               let args
@@ -335,7 +465,10 @@ export async function apply(ctx) {
               try {
                 if (args.action === 'setStatus') return jsonResponse(await setEntryStatus(args), 200)
                 if (args.action === 'remove') return jsonResponse(await removeEntryById(args), 200)
-                return jsonResponse({ error: 'unknown action "' + String(args.action) + '"; expected setStatus or remove' }, 400)
+                if (args.action === 'addSource') return jsonResponse(await addSourceByUrl(args.sourceUrl), 200)
+                if (args.action === 'removeSource') return jsonResponse(await removeSourceByUrl(args.sourceUrl), 200)
+                if (args.action === 'track') return jsonResponse(await trackMarketEntry(args), 200)
+                return jsonResponse({ error: 'unknown action "' + String(args.action) + '"; expected setStatus, remove, addSource, removeSource, or track' }, 400)
               } catch (err) {
                 return jsonResponse({ error: err && err.message ? err.message : String(err) }, 400)
               }

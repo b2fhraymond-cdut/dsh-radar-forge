@@ -24,17 +24,20 @@ A cross-session plugin radar page: a persistent left-sidebar entry opens a stand
 - 点击卡片标题展开版本备注、创建时间与记录 ID / expandable per-card details
 - 直接修改状态；处于"删除"状态的记录可永久移除 / change status in place; permanently remove records marked deleted
 - 跟随宿主主题与语言（中文/英文）/ follows the host theme and locale
+- 市场视图：订阅格式 1 插件索引（GitHub raw / jsDelivr 链接均可），浏览与搜索索引中的插件，一键复制安装规格或记入台账 / a Market tab that browses subscribed format-1 plugin indexes, copies install specs, and tracks entries into the ledger
 
 ## 数据如何更新 / How data is updated
 
 两条途径写同一个存储 / Two paths write the same store:
 
-1. **对话**：智能体检索到插件候选、安装或锻造完成后，调用本插件注册的 `plugin_radar` 工具（`action: "list" | "upsert" | "remove"`）写入或更新记录。/ The agent calls the `plugin_radar` tool after searching for, installing, or forging a candidate.
+1. **对话**：智能体检索到插件候选、安装或锻造完成后，调用本插件注册的 `plugin_radar` 工具（`action: "list" | "upsert" | "remove" | "addSource" | "removeSource"`）写入或更新记录。/ The agent calls the `plugin_radar` tool after searching for, installing, or forging a candidate.
 2. **页面**：直接在卡片上修改状态或移除记录，经由本插件的 POST 数据路由写回（仅限已登录的本机页面访问）。/ The page changes status and removes records through the plugin's authenticated POST route.
 
 雷达页在打开、窗口重新聚焦或点击"刷新"时读取最新数据。/ The page reloads data when opened, when the window regains focus, or via its Refresh button.
 
 存储位置 / Storage: `<$DSH_HOME 或 ~/.dsh>/data/dsh-radar-forge/radar.json`（临时文件+改名的原子写入；损坏的文件会被改名保留，不会被静默覆盖 / atomic temp-file-then-rename writes; a corrupt file is renamed and kept, never silently overwritten）。
+
+市场索引源保存在同目录的 `sources.json`；索引文档本身由页面在浏览器端拉取（需允许跨源读取，GitHub raw 与 jsDelivr 均满足）。/ Market index sources live in `sources.json` beside the store; index documents are fetched by the page in the browser (sources must allow cross-origin reads, which GitHub raw and jsDelivr do).
 
 ## 卸载行为 / Removal
 
@@ -56,5 +59,6 @@ Install from Git for now: ask your DSH agent to install `git+https://github.com/
 
 ## 版本 / Changelog
 
+- **1.2.0**：市场视图（订阅格式 1 插件索引、浏览/搜索、复制安装规格、一键记入台账）；宿主端新增索引源管理与 track 写入；`plugin_radar` 新增 `addSource`/`removeSource` 动作。/ Market view with format-1 index subscriptions, install-spec copying, and track-into-ledger; host-side source management; tool `addSource`/`removeSource` actions.
 - **1.1.0**：页面直接管理（状态修改、永久移除）、类型筛选、排序、状态统计条、卡片详情展开；`plugin_radar` 新增 `remove` 动作；数据路由支持 POST。/ On-page management, type filter, sorting, stat pills, expandable details; tool `remove` action; POST route.
 - **1.0.0**：首版。雷达页、关键词搜索与状态筛选、`plugin_radar`（list/upsert）、只读 GET 路由。/ First release.

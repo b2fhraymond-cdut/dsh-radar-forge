@@ -1,8 +1,8 @@
 {
   "name": "dsh-radar-forge",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "type": "module",
-  "description": "Cross-session plugin radar & forge ledger for DeepSeek Harness: records DSH plugins and convertible candidates (MCP servers, Claude Code/Codex extensions, npm tools) with search, status and type filtering, sorting, and on-page lifecycle management, updated from conversations through the plugin_radar agent tool.",
+  "description": "Cross-session plugin radar & forge ledger for DeepSeek Harness: records DSH plugins and convertible candidates (MCP servers, Claude Code/Codex extensions, npm tools) with search, status and type filtering, sorting, and on-page lifecycle management, updated from conversations through the plugin_radar agent tool, plus a market view that browses subscribed format-1 plugin indexes.",
   "license": "MIT",
   "author": "b2fhraymond-cdut",
   "repository": {
