@@ -1,0 +1,53 @@
+{
+  "name": "dsh-radar-forge",
+  "version": "1.1.0",
+  "type": "module",
+  "description": "Cross-session plugin radar & forge ledger for DeepSeek Harness: records DSH plugins and convertible candidates (MCP servers, Claude Code/Codex extensions, npm tools) with search, status and type filtering, sorting, and on-page lifecycle management, updated from conversations through the plugin_radar agent tool.",
+  "license": "MIT",
+  "author": "b2fhraymond-cdut",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/b2fhraymond-cdut/dsh-radar-forge.git"
+  },
+  "homepage": "https://github.com/b2fhraymond-cdut/dsh-radar-forge#readme",
+  "bugs": {
+    "url": "https://github.com/b2fhraymond-cdut/dsh-radar-forge/issues"
+  },
+  "keywords": [
+    "dsh-plugin",
+    "deepseek-harness",
+    "plugin-radar",
+    "plugin-discovery",
+    "cordis-plugin"
+  ],
+  "engines": {
+    "dsh": "^0.3.0-rc.1"
+  },
+  "exports": {
+    ".": "./index.js",
+    "./client": "./client.js",
+    "./locale/*.json": "./locale/*.json",
+    "./icon": "./icon.svg",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "index.js",
+    "client.js",
+    "cordis.patch.yml",
+    "locale/*.json",
+    "icon.svg"
+  ],
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web",
+      "immediately": true,
+      "inject": [
+        "@deepseek-ai/dsh-client-ui-layout",
+        "@deepseek-ai/dsh-client-ui-sidebar"
+      ]
+    }
+  }
+}
